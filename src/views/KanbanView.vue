@@ -47,7 +47,8 @@ const backlogItems = computed(() => {
 <template>
   <div v-if="project" class="flex flex-col h-full overflow-y-auto kanban-scroll">
     <!-- Top Kanban Boards -->
-    <div class="flex gap-6 p-8 overflow-x-auto items-start custom-scrollbar flex-shrink-0" style="min-height: 500px;">
+    <div class="flex gap-6 px-4 overflow-x-auto items-start custom-scrollbar flex-shrink-0 mb-2"
+      style="min-height: 500px;">
       <KanbanColumn 
         v-for="col in activeColumns" 
         :key="col.name"

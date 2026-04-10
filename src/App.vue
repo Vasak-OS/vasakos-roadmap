@@ -2,7 +2,6 @@
 import { ref, computed } from 'vue';
 import githubData from '@/data.json';
 
-import HeaderMetrics from '@/components/HeaderMetrics.vue';
 import BoardSelector from '@/components/BoardSelector.vue';
 import Tabs from '@/components/Tabs.vue';
 import KanbanView from '@/views/KanbanView.vue';
@@ -30,7 +29,8 @@ const handleTabChange = (tabId: string) => {
   <div class="h-screen font-sans antialiased flex flex-col overflow-hidden">
     
     <div class="flex flex-1 overflow-hidden p-2">
-      <aside class="w-60 h-[calc(100vh-16px)] flex-shrink-0 border border-ui-border bg-ui-bg/80 rounded-corner flex flex-col overflow-y-auto justify-between">        
+      <aside
+        class="w-74 h-[calc(100vh-16px)] flex-shrink-0 border border-ui-border bg-ui-bg/80 rounded-corner flex flex-col overflow-y-auto justify-between">
         <Tabs :activeTab="activeTab" @change="handleTabChange" />
         <BoardSelector 
           :projects="projects"
@@ -39,8 +39,7 @@ const handleTabChange = (tabId: string) => {
         />
       </aside>
       
-      <main class="flex-1 overflow-y-auto overflow-x-hidden relative">
-        <HeaderMetrics :projectsData="projects" />
+<main class="flex-1 overflow-y-auto overflow-x-hidden relative">
         <KeepAlive>
           <component 
             :is="activeTab === 'kanban' ? KanbanView : activeTab === 'metrics' ? MetricsView : CollaboratorsView"

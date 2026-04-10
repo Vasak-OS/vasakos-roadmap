@@ -44,7 +44,7 @@ const collaboratorStats = computed(() => {
 </script>
 
 <template>
-  <div class="p-8">
+  <div class="px-4">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <CollaboratorCard 
         v-for="user in collaboratorStats" 

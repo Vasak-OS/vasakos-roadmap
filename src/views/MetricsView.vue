@@ -265,7 +265,7 @@ const radarOptions = {
 </script>
 
 <template>
-  <div class="p-4 h-full overflow-y-auto custom-scrollbar w-full">
+  <div class="px-4 h-full overflow-y-auto custom-scrollbar w-full">
     <div v-if="project" class="flex flex-col gap-6 w-full">
       
       <!-- Section 1: Overview -->
