@@ -1,85 +1,325 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, shallowRef } from 'vue';
-import Chart from 'chart.js/auto';
+import { computed } from 'vue';
+import MetricsChart from '@/components/metrics/MetricsChart.vue';
 
 const props = defineProps<{
   project: any;
 }>();
 
-const statusChartRef = ref<HTMLCanvasElement | null>(null);
-const chartInstance = shallowRef<Chart | null>(null);
-
-const renderChart = () => {
-  if (!statusChartRef.value || !props.project) return;
-  
-  if (chartInstance.value) {
-    chartInstance.value.destroy();
-  }
-
-  const counts: Record<string, number> = {};
-  props.project.items.forEach((item: any) => {
-    counts[item.status] = (counts[item.status] || 0) + 1;
-  });
-  
-  const labels = Object.keys(counts);
-  const data = Object.values(counts);
-
-  const colors = labels.map(l => {
-    if (l === 'Todo') return '#a855f7'; // purple-500
-    if (l === 'In Progress') return '#3b82f6'; // blue-500
-    if (l === 'Done' || l === 'Closed') return '#22c55e'; // green-500
-    return '#6b7280'; // gray-500
-  });
-
-  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const textColor = isDark ? '#f3f4f6' : '#08060d';
-
-  chartInstance.value = new Chart(statusChartRef.value, {
-    type: 'doughnut',
-    data: {
-      labels,
-      datasets: [{
-        data,
-        backgroundColor: colors,
-        borderWidth: 0,
-        hoverOffset: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          position: 'right',
-          labels: {
-            color: textColor,
-            font: {
-              family: "system-ui, 'Segoe UI', Roboto, sans-serif"
-            }
-          }
-        }
-      }
-    }
-  });
+// Catppuccin Macchiato Palette helper
+const catColors = {
+  rosewater: '#f5e0dc',
+  flamingo: '#f2cdcd',
+  pink: '#f5c2e7',
+  mauve: '#cba6f7',
+  red: '#f38ba8',
+  maroon: '#eba0ac',
+  peach: '#fab387',
+  yellow: '#f9e2af',
+  green: '#a6e3a1',
+  teal: '#94e2d5',
+  sky: '#89dceb',
+  sapphire: '#74c7ec',
+  blue: '#89b4fa',
+  lavender: '#b4befe',
+  text: '#cdd6f4',
+  subtext1: '#bac2de',
+  subtext0: '#a6adc8',
+  overlay2: '#9399b2',
+  overlay1: '#7f849c',
+  overlay0: '#6c7086',
 };
 
-onMounted(() => {
-  renderChart();
+// Default generic palette for distribution charts
+const orderedPalette = [
+  catColors.mauve, catColors.blue, catColors.green, catColors.peach, 
+  catColors.yellow, catColors.red, catColors.teal, catColors.lavender,
+  catColors.flamingo, catColors.pink
+];
+
+// 1. Board Distribution (Progreso del Proyecto)
+const statusData = computed(() => {
+  if (!props.project) return null;
+  const counts: Record<string, number> = {};
+  props.project.items.forEach((item: any) => counts[item.status] = (counts[item.status] || 0) + 1);
+  const labels = Object.keys(counts);
+  const data = Object.values(counts);
+  const colors = labels.map(l => {
+    if (l === 'Todo') return catColors.mauve;
+    if (l === 'In Progress') return catColors.blue;
+    if (l === 'Done' || l === 'CLOSED') return catColors.green;
+    if (l === 'No Status') return catColors.overlay0;
+    return catColors.lavender;
+  });
+
+  return {
+    labels,
+    datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }]
+  };
 });
 
-watch(() => props.project, () => {
-  renderChart();
-}, { deep: true });
+// 2. Workload by Developer
+const workloadData = computed(() => {
+  if (!props.project) return null;
+  const counts: Record<string, number> = {};
+  props.project.items.forEach((item: any) => {
+    if (item.assignees && item.assignees.length > 0) {
+      item.assignees.forEach((a: any) => counts[a.login] = (counts[a.login] || 0) + 1);
+    } else {
+      counts['Unassigned'] = (counts['Unassigned'] || 0) + 1;
+    }
+  });
 
+  return {
+    labels: Object.keys(counts),
+    datasets: [{
+      label: 'Total Tickets',
+      data: Object.values(counts),
+      backgroundColor: catColors.sapphire,
+      borderRadius: 4
+    }]
+  };
+});
+
+// 3. Workload State by Developer
+const workloadStateData = computed(() => {
+  if (!props.project) return null;
+  const statusSet = new Set<string>();
+  const userMap: Record<string, Record<string, number>> = {};
+
+  props.project.items.forEach((item: any) => {
+    statusSet.add(item.status);
+    const users = item.assignees && item.assignees.length > 0 ? item.assignees.map((a:any) => a.login) : ['Unassigned'];
+    users.forEach((u: string) => {
+      if (!userMap[u]) userMap[u] = {};
+      userMap[u][item.status] = (userMap[u][item.status] || 0) + 1;
+    });
+  });
+
+  const users = Object.keys(userMap);
+  const datasets = Array.from(statusSet).map((status, i) => {
+    let color = orderedPalette[i % orderedPalette.length];
+    if (status === 'Done') color = catColors.green;
+    if (status === 'Todo') color = catColors.mauve;
+    if (status === 'In Progress') color = catColors.blue;
+
+    return {
+      label: status,
+      data: users.map(u => userMap[u][status] || 0),
+      backgroundColor: color
+    };
+  });
+
+  return { labels: users, datasets };
+});
+
+const stackedOptions = { scales: { x: { stacked: true }, y: { stacked: true } } };
+
+// 4. Effort by Type (Labels)
+const effortByTypeData = computed(() => {
+  if (!props.project) return null;
+  const counts: Record<string, number> = {};
+  const colorMap: Record<string, string> = {};
+  
+  props.project.items.forEach((item: any) => {
+    item.labels.forEach((l: any) => {
+      counts[l.name] = (counts[l.name] || 0) + 1;
+      colorMap[l.name] = `#${l.color}`;
+    });
+  });
+
+  return {
+    labels: Object.keys(counts),
+    datasets: [{
+      data: Object.values(counts),
+      backgroundColor: Object.keys(counts).map(l => colorMap[l]),
+      borderWidth: 0
+    }]
+  };
+});
+
+// 5. Orphan vs Assigned
+const orphanData = computed(() => {
+  if (!props.project) return null;
+  let orphan = 0, assigned = 0;
+  props.project.items.forEach((item: any) => {
+    if (!item.assignees || item.assignees.length === 0) orphan++;
+    else assigned++;
+  });
+  
+  return {
+    labels: ['Orphan (Unassigned)', 'Assigned'],
+    datasets: [{
+      data: [orphan, assigned],
+      backgroundColor: [catColors.yellow, catColors.mauve],
+      borderWidth: 0,
+      hoverOffset: 4,
+      circumference: 180,
+      rotation: 270
+    }]
+  };
+});
+
+// 6. Bottleneck by Label
+const bottleneckData = computed(() => {
+  if (!props.project) return null;
+  const statusSet = new Set<string>();
+  const labelMap: Record<string, Record<string, number>> = {};
+
+  props.project.items.forEach((item: any) => {
+    statusSet.add(item.status);
+    item.labels.forEach((l: any) => {
+      if (!labelMap[l.name]) labelMap[l.name] = {};
+      labelMap[l.name][item.status] = (labelMap[l.name][item.status] || 0) + 1;
+    });
+  });
+
+  const labels = Object.keys(labelMap);
+  const datasets = Array.from(statusSet).map((status, i) => {
+    let color = orderedPalette[i % orderedPalette.length];
+    if (status === 'Done') color = catColors.green;
+    if (status === 'Todo') color = catColors.mauve;
+    if (status === 'In Progress') color = catColors.blue;
+
+    return {
+      label: status,
+      data: labels.map(l => labelMap[l][status] || 0),
+      backgroundColor: color
+    };
+  });
+
+  return { labels, datasets };
+});
+
+// 7. GitHub Resolution Rate
+const resolutionRateData = computed(() => {
+  if (!props.project) return null;
+  const counts: Record<string, number> = { OPEN: 0, CLOSED: 0, MERGED: 0 };
+  props.project.items.forEach((i: any) => counts[i.githubState] = (counts[i.githubState] || 0) + 1);
+  
+  return {
+    labels: ['Open', 'Closed', 'Merged'],
+    datasets: [{
+      data: [counts.OPEN, counts.CLOSED, counts.MERGED],
+      backgroundColor: [catColors.blue, catColors.red, catColors.green],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  };
+});
+
+// 8. Radar Developer Focus
+const radarData = computed(() => {
+  if (!props.project) return null;
+
+  const topDevsLimit = 5;
+  const devWorkload: Record<string, number> = {};
+  const devLabelCounts: Record<string, Record<string, number>> = {};
+  const allLabels = new Set<string>();
+
+  props.project.items.forEach((item: any) => {
+    item.labels.forEach((l: any) => allLabels.add(l.name));
+    if (item.assignees) {
+      item.assignees.forEach((a: any) => {
+        devWorkload[a.login] = (devWorkload[a.login] || 0) + 1;
+        if (!devLabelCounts[a.login]) devLabelCounts[a.login] = {};
+        item.labels.forEach((l: any) => {
+          devLabelCounts[a.login][l.name] = (devLabelCounts[a.login][l.name] || 0) + 1;
+        });
+      });
+    }
+  });
+
+  const labelsArr = Array.from(allLabels);
+  if (labelsArr.length === 0) return null;
+
+  const topDevs = Object.keys(devWorkload)
+    .sort((a, b) => devWorkload[b] - devWorkload[a])
+    .slice(0, topDevsLimit);
+
+  const datasets = topDevs.map((dev, i) => {
+    const color = orderedPalette[i % orderedPalette.length];
+    return {
+      label: dev,
+      data: labelsArr.map(l => devLabelCounts[dev]?.[l] || 0),
+      backgroundColor: `${color}40`,
+      borderColor: color,
+      pointBackgroundColor: color,
+      borderWidth: 2
+    };
+  });
+
+  return { labels: labelsArr, datasets };
+});
+
+const radarOptions = {
+  scales: {
+    r: {
+      ticks: { display: false },
+      grid: { color: 'var(--use-text-muted)' },
+      pointLabels: { color: 'var(--use-text-main)', font: { family: "system-ui, 'Segoe UI', Roboto, sans-serif" } },
+      angleLines: { color: 'var(--use-text-muted)' }
+    }
+  }
+};
 </script>
 
 <template>
-  <div class="p-8">
-    <div class="bg-[var(--social-bg)] rounded-xl border border-[var(--border)] p-6 max-w-2xl mx-auto">
-      <h3 class="text-lg font-medium text-[var(--text-h)] mb-6">Tasks by Status</h3>
-      <div class="h-64 relative">
-        <canvas ref="statusChartRef"></canvas>
+  <div class="p-4 h-full overflow-y-auto custom-scrollbar w-full">
+    <div v-if="project" class="flex flex-col gap-6 w-full">
+      
+      <!-- Section 1: Overview -->
+      <div>
+        <h2 class="text-xl font-bold text-tx-main mb-6">Overview & Health</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <MetricsChart 
+            v-if="statusData" title="1. Board Distribution" type="doughnut" :chartData="statusData" 
+          />
+          <MetricsChart 
+            v-if="resolutionRateData" title="7. GitHub Resolution Rate" type="doughnut" :chartData="resolutionRateData" 
+          />
+          <MetricsChart 
+            v-if="orphanData" title="5. Orphan vs Assigned" type="doughnut" :chartData="orphanData" 
+          />
+        </div>
       </div>
+
+      <!-- Section 2: Workload -->
+      <div>
+        <h2 class="text-xl font-bold text-tx-main mb-6">Team Workloads</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <MetricsChart 
+            v-if="workloadData" title="2. Total Tickets per Developer" type="bar" :chartData="workloadData" :chartOptions="{ plugins: { legend: { display: false } } }" class="min-h-[350px]"
+          />
+          <MetricsChart 
+            v-if="workloadStateData" title="3. Tickets Status by Developer" type="bar" :chartData="workloadStateData" :chartOptions="stackedOptions" class="min-h-[350px]"
+          />
+        </div>
+      </div>
+
+      <!-- Section 3: Labels & Focus -->
+      <div>
+        <h2 class="text-xl font-bold text-tx-main mb-6">Effort & Bottlenecks</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-2">
+          <MetricsChart 
+            v-if="effortByTypeData && effortByTypeData.labels.length > 0" title="4. Effort by Label" type="polarArea" :chartData="effortByTypeData" :chartOptions="{ plugins: { legend: { position: 'bottom' } } }" 
+          />
+          <MetricsChart 
+             v-if="bottleneckData && bottleneckData.labels.length > 0" title="6. Status Bottleneck by Label" type="bar" :chartData="bottleneckData" :chartOptions="stackedOptions" class="lg:col-span-2 min-h-[350px]"
+          />
+        </div>
+        
+        <div class="mt-2">
+          <MetricsChart 
+            v-if="radarData" title="8. Developer Focus Area (Top 5)" type="radar" :chartData="radarData" :chartOptions="radarOptions" class="min-h-[500px]"
+          />
+        </div>
+      </div>
+
+    </div>
+    
+    <div v-else class="flex justify-center items-center h-64 text-tx-muted w-full">
+      No project selected or data available.
     </div>
   </div>
 </template>
