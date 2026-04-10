@@ -15,6 +15,13 @@ const repoName = computed(() => {
     return '';
   }
 });
+
+const githubLinkLabel = computed(() => {
+  const url = props.item?.url || '';
+  if (url.includes('/pull/')) return 'Open pull request on GitHub';
+  if (url.includes('/issues/')) return 'Open issue on GitHub';
+  return 'Open on GitHub';
+});
 </script>
 
 <template>
@@ -42,7 +49,20 @@ const repoName = computed(() => {
         <span>#{{ item.number }}</span>
         <span v-if="repoName" class="text-[10px] lowercase font-sans font-semibold text-secondary opacity-90">{{ repoName }}</span>
       </span>
-      <div class="flex -space-x-2 overflow-hidden items-end">
+      <div class="flex items-center gap-3">
+        <a
+          v-if="item.url"
+          :href="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="githubLinkLabel"
+          :title="githubLinkLabel"
+          class="text-tx-muted hover:text-primary transition-colors"
+        >
+          <font-awesome-icon :icon="['fab', 'github']" class="w-4 h-4" />
+        </a>
+
+        <div class="flex -space-x-2 overflow-hidden items-end">
         <img 
           v-for="user in item.assignees" 
           :key="user.login"
@@ -50,6 +70,7 @@ const repoName = computed(() => {
           :title="user.login"
           class="inline-block h-6 w-6 rounded-full"
         />
+        </div>
       </div>
     </div>
   </div>
