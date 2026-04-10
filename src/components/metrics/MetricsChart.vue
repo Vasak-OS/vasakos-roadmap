@@ -4,6 +4,7 @@ import Chart, { type ChartTypeRegistry } from 'chart.js/auto';
 
 const props = defineProps<{
   title: string;
+  icon?: any;
   type: keyof ChartTypeRegistry;
   chartData: any;
   chartOptions?: any;
@@ -75,7 +76,10 @@ watch(() => props.type, () => renderChart());
 
 <template>
   <div class="bg-ui-bg/80 rounded-corner border border-ui-border p-6 flex flex-col hover:border-secondary transition-colors h-full shadow-sm">
-    <h3 class="text-sm font-semibold text-tx-main uppercase tracking-wider mb-6">{{ title }}</h3>
+    <h3 class="text-sm font-semibold text-tx-main uppercase tracking-wider mb-6 flex items-center gap-2">
+      <font-awesome-icon v-if="icon" :icon="icon" class="text-primary h-3.5 w-3.5" />
+      <span>{{ title }}</span>
+    </h3>
     <div class="flex-1 relative min-h-[250px] w-full">
       <canvas ref="canvasRef"></canvas>
     </div>

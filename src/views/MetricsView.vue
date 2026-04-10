@@ -273,13 +273,13 @@ const radarOptions = {
         <h2 class="text-xl font-bold text-tx-main mb-6">Overview & Health</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
           <MetricsChart 
-            v-if="statusData" title="1. Board Distribution" type="doughnut" :chartData="statusData" 
+            v-if="statusData" title="Board Distribution" :icon="['fas', 'table-columns']" type="doughnut" :chartData="statusData" 
           />
           <MetricsChart 
-            v-if="resolutionRateData" title="7. GitHub Resolution Rate" type="doughnut" :chartData="resolutionRateData" 
+            v-if="resolutionRateData" title="GitHub Resolution Rate" :icon="['fab', 'github']" type="doughnut" :chartData="resolutionRateData" 
           />
           <MetricsChart 
-            v-if="orphanData" title="5. Orphan vs Assigned" type="doughnut" :chartData="orphanData" 
+            v-if="orphanData" title="Orphan vs Assigned" :icon="['fas', 'users']" type="doughnut" :chartData="orphanData" 
           />
         </div>
       </div>
@@ -289,10 +289,10 @@ const radarOptions = {
         <h2 class="text-xl font-bold text-tx-main mb-6">Team Workloads</h2>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
           <MetricsChart 
-            v-if="workloadData" title="2. Total Tickets per Developer" type="bar" :chartData="workloadData" :chartOptions="{ plugins: { legend: { display: false } } }" class="min-h-[350px]"
+            v-if="workloadData" title="Total Tickets per Developer" :icon="['fas', 'user-group']" type="bar" :chartData="workloadData" :chartOptions="{ plugins: { legend: { display: false } } }" class="min-h-[350px]"
           />
           <MetricsChart 
-            v-if="workloadStateData" title="3. Tickets Status by Developer" type="bar" :chartData="workloadStateData" :chartOptions="stackedOptions" class="min-h-[350px]"
+            v-if="workloadStateData" title="Tickets Status by Developer" :icon="['fas', 'gauge-high']" type="bar" :chartData="workloadStateData" :chartOptions="stackedOptions" class="min-h-[350px]"
           />
         </div>
       </div>
@@ -302,16 +302,16 @@ const radarOptions = {
         <h2 class="text-xl font-bold text-tx-main mb-6">Effort & Bottlenecks</h2>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-2">
           <MetricsChart 
-            v-if="effortByTypeData && effortByTypeData.labels.length > 0" title="4. Effort by Label" type="polarArea" :chartData="effortByTypeData" :chartOptions="{ plugins: { legend: { position: 'bottom' } } }" 
+            v-if="effortByTypeData && effortByTypeData.labels.length > 0" title="Effort by Label" :icon="['fas', 'tag']" type="polarArea" :chartData="effortByTypeData" :chartOptions="{ plugins: { legend: { position: 'bottom' } } }" 
           />
           <MetricsChart 
-             v-if="bottleneckData && bottleneckData.labels.length > 0" title="6. Status Bottleneck by Label" type="bar" :chartData="bottleneckData" :chartOptions="stackedOptions" class="lg:col-span-2 min-h-[350px]"
+             v-if="bottleneckData && bottleneckData.labels.length > 0" title="Status Bottleneck by Label" :icon="['fas', 'spinner']" type="bar" :chartData="bottleneckData" :chartOptions="stackedOptions" class="lg:col-span-2 min-h-[350px]"
           />
         </div>
         
         <div class="mt-2">
           <MetricsChart 
-            v-if="radarData" title="8. Developer Focus Area (Top 5)" type="radar" :chartData="radarData" :chartOptions="radarOptions" class="min-h-[500px]"
+            v-if="radarData" title="Developer Focus Area (Top 5)" :icon="['fas', 'chart-pie']" type="radar" :chartData="radarData" :chartOptions="radarOptions" class="min-h-[500px]"
           />
         </div>
       </div>
