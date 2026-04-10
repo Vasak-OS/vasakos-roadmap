@@ -25,7 +25,7 @@ const githubLinkLabel = computed(() => {
 </script>
 
 <template>
-  <div class="bg-ui-bg/80 border border-ui-border p-3.5 rounded-lg shadow-sm hover:border-ui-border hover:shadow-md transition-all cursor-pointer group relative">
+  <div class="bg-ui-bg/80 border border-ui-border p-3.5 rounded-lg shadow-sm hover:border-ui-border hover:shadow-md transition-all cursor-pointer group relative flex flex-col justify-between">
     <div class="flex justify-between items-start gap-2 mb-2">
       <a :href="item.url" target="_blank" class="text-[14px] leading-snug font-medium text-tx-main hover:text-primary transition-colors no-underline line-clamp-3">
         {{ item.title }}
