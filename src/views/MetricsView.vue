@@ -270,7 +270,10 @@ const radarOptions = {
       
       <!-- Section 1: Overview -->
       <div>
-        <h2 class="text-xl font-bold text-tx-main mb-6">Overview & Health</h2>
+        <h2 class="text-xl font-bold text-tx-main mb-6 flex items-center gap-2">
+          <font-awesome-icon :icon="['fas', 'chart-pie']" class="text-secondary" />
+          Overview & Health
+        </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
           <MetricsChart 
             v-if="statusData" title="Board Distribution" :icon="['fas', 'table-columns']" type="doughnut" :chartData="statusData" 
@@ -286,7 +289,10 @@ const radarOptions = {
 
       <!-- Section 2: Workload -->
       <div>
-        <h2 class="text-xl font-bold text-tx-main mb-6">Team Workloads</h2>
+        <h2 class="text-xl font-bold text-tx-main mb-6 flex items-center gap-2">
+          <font-awesome-icon :icon="['fas', 'user-group']" class="text-secondary" />
+          Team Workloads
+        </h2>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
           <MetricsChart 
             v-if="workloadData" title="Total Tickets per Developer" :icon="['fas', 'user-group']" type="bar" :chartData="workloadData" :chartOptions="{ plugins: { legend: { display: false } } }" class="min-h-[350px]"
@@ -299,7 +305,10 @@ const radarOptions = {
 
       <!-- Section 3: Labels & Focus -->
       <div>
-        <h2 class="text-xl font-bold text-tx-main mb-6">Effort & Bottlenecks</h2>
+        <h2 class="text-xl font-bold text-tx-main mb-6 flex items-center gap-2">
+          <font-awesome-icon :icon="['fas', 'gauge-high']" class="text-secondary" />
+          Effort & Bottlenecks
+        </h2>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-2">
           <MetricsChart 
             v-if="effortByTypeData && effortByTypeData.labels.length > 0" title="Effort by Label" :icon="['fas', 'tag']" type="polarArea" :chartData="effortByTypeData" :chartOptions="{ plugins: { legend: { position: 'bottom' } } }" 
