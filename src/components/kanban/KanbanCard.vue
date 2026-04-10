@@ -1,7 +1,20 @@
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue';
+
+const props = defineProps<{
   item: any;
 }>();
+
+const repoName = computed(() => {
+  if (!props.item?.url) return '';
+  try {
+    // URL exp: https://github.com/Vasak-OS/vasak-desktop/issues/15
+    const parts = props.item.url.split('/');
+    return parts[4] || '';
+  } catch(e) {
+    return '';
+  }
+});
 </script>
 
 <template>
@@ -25,8 +38,11 @@ defineProps<{
     </div>
     
     <div class="flex justify-between items-center mt-auto">
-      <span class="text-xs font-mono text-tx-muted opacity-70">#{{ item.number }}</span>
-      <div class="flex -space-x-2 overflow-hidden">
+      <span class="text-xs font-mono text-tx-muted opacity-80 flex flex-row gap-2 mt-1">
+        <span>#{{ item.number }}</span>
+        <span v-if="repoName" class="text-[10px] lowercase font-sans font-semibold text-secondary opacity-90">{{ repoName }}</span>
+      </span>
+      <div class="flex -space-x-2 overflow-hidden items-end">
         <img 
           v-for="user in item.assignees" 
           :key="user.login"
