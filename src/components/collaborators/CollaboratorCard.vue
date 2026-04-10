@@ -17,15 +17,24 @@ defineProps<{
       <h3 class="text-lg font-medium text-tx-main !m-0">@{{ user.login }}</h3>
       <div class="mt-3 space-y-1.5 text-sm">
         <div class="flex justify-between items-center text-[var(--text)]">
-          <span>Total Tasks</span>
+          <span class="flex items-center gap-2">
+            <font-awesome-icon :icon="['fas', 'list']" class="text-primary" />
+            Total Tasks
+          </span>
           <span class="font-mono text-tx-main font-medium">{{ user.totalTasks }}</span>
         </div>
         <div class="flex justify-between items-center text-[var(--text)]">
-          <span>Done</span>
+          <span class="flex items-center gap-2">
+            <font-awesome-icon :icon="['fas', 'check-circle']" class="text-green-500" />
+            Done
+          </span>
           <span class="font-mono text-green-500 font-medium">{{ user.doneTasks }}</span>
         </div>
         <div class="flex justify-between items-center text-[var(--text)]">
-          <span>In Progress</span>
+          <span class="flex items-center gap-2">
+            <font-awesome-icon :icon="['fas', 'spinner']" class="text-blue-500" />
+            In Progress
+          </span>
           <span class="font-mono text-blue-500 font-medium">{{ user.inProgressTasks }}</span>
         </div>
       </div>
