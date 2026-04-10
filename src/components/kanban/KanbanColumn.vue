@@ -28,8 +28,17 @@ defineProps<{
       <span class="counter !mb-0 !text-xs !py-0.5 !px-2">{{ count }}</span>
     </div>
     
-    <div class="p-3 overflow-y-auto flex-1 custom-scrollbar space-y-3">
+    <div class="p-3 overflow-y-auto flex-1 custom-scrollbar cards-grid">
       <slot />
     </div>
   </div>
 </template>
+
+<style scoped>
+.cards-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  align-content: start;
+}
+</style>

@@ -70,7 +70,7 @@ const backlogItems = computed(() => {
         Backlog 
         <span class="counter !mb-0 !text-xs !py-0.5 !px-2 ml-2">{{ backlogItems.length }}</span>
       </h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div class="backlog-grid">
         <KanbanCard 
           v-for="item in backlogItems" 
           :key="item.id"
@@ -102,5 +102,11 @@ const backlogItems = computed(() => {
 .kanban-scroll::-webkit-scrollbar-thumb:hover,
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--text);
+}
+
+.backlog-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
 }
 </style>
