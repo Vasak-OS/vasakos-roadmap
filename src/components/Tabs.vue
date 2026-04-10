@@ -13,23 +13,24 @@ const tabs = [
 </script>
 
 <template>
-  <div class="border-b border-[var(--border)] px-8 mt-4">
-    <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+  <div class="px-4 py-6">
+    <h3 class="px-3 text-xs font-semibold text-tx-main uppercase tracking-wider mb-3">Views</h3>
+    <nav class="flex flex-col space-y-1" aria-label="Tabs">
       <button
         v-for="tab in tabs"
         :key="tab.id"
         @click="$emit('change', tab.id)"
         :class="[
           activeTab === tab.id
-            ? 'border-[var(--accent)] text-[var(--accent)]'
-            : 'border-transparent text-[var(--text)] hover:text-[var(--text-h)] hover:border-[var(--border)]',
-          'group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-colors'
+            ? 'bg-ui-bg/80 text-primary border border-secondary shadow-sm'
+            : 'text-tx-main hover:bg-ui-surface hover:text-secondary border border-transparent hover:border-secondary',
+          'group flex items-center px-3 py-2 text-sm font-medium rounded-md w-full transition-all duration-300'
         ]"
       >
         <svg
           :class="[
-            activeTab === tab.id ? 'text-[var(--accent)]' : 'text-[var(--text)] group-hover:text-[var(--text-h)]',
-            '-ml-0.5 mr-2 h-5 w-5'
+            activeTab === tab.id ? 'text-[var(--accent)]' : 'text-tx-main group-hover:text-[var(--text-h)]',
+            'flex-shrink-0 -ml-1 mr-3 h-5 w-5 transition-colors'
           ]"
           fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
         >

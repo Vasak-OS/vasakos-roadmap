@@ -27,27 +27,28 @@ const handleTabChange = (tabId: string) => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--bg)] text-[var(--text)] font-sans antialiased flex flex-col">
-    <HeaderMetrics :projectsData="projects" />
+  <div class="h-screen font-sans antialiased flex flex-col overflow-hidden">
     
-    <main class="flex-1 flex flex-col mt-0">
-      <BoardSelector 
-        :projects="projects"
-        :activeProjectId="activeProjectId"
-        @select="handleProjectSelect"
-      />
+    <div class="flex flex-1 overflow-hidden p-2">
+      <aside class="w-60 h-[calc(100vh-40px)] flex-shrink-0 border border-ui-border bg-ui-bg/80 rounded-corner flex flex-col overflow-y-auto justify-between">        
+        <Tabs :activeTab="activeTab" @change="handleTabChange" />
+        <BoardSelector 
+          :projects="projects"
+          :activeProjectId="activeProjectId"
+          @select="handleProjectSelect"
+        />
+      </aside>
       
-      <Tabs :activeTab="activeTab" @change="handleTabChange" />
-      
-      <div class="flex-1 bg-[var(--bg)] overflow-hidden relative">
+      <main class="flex-1 overflow-y-auto overflow-x-hidden relative">
+        <HeaderMetrics :projectsData="projects" />
         <KeepAlive>
           <component 
             :is="activeTab === 'kanban' ? KanbanView : activeTab === 'metrics' ? MetricsView : CollaboratorsView"
             :project="activeProjectData"
           />
         </KeepAlive>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 </template>
 

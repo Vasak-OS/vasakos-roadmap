@@ -8,24 +8,22 @@ defineEmits(['select']);
 </script>
 
 <template>
-  <div class="py-4 px-8 border-b border-[var(--border)] bg-[var(--social-bg)]/30 backdrop-blur-sm sticky top-0 z-20">
-    <div class="flex items-center justify-between">
-      <h2 class="!text-lg !font-medium !m-0">Boards</h2>
-      <div class="flex gap-2.5 overflow-x-auto pb-1 custom-scrollbar">
-        <button 
-          v-for="project in projects" 
-          :key="project.id"
-          class="px-4 py-2 text-sm rounded-lg whitespace-nowrap transition-all duration-300 font-medium border"
-          :class="[
-            activeProjectId === project.id 
-              ? 'bg-[var(--accent-bg)] text-[var(--accent)] border-[var(--accent-border)] hover:bg-[var(--accent)]/20' 
-              : 'bg-transparent text-[var(--text)] border-[var(--border)] hover:border-[var(--text-h)] hover:text-[var(--text-h)]'
-          ]"
-          @click="$emit('select', project.id)"
-        >
-          {{ project.title }}
-        </button>
-      </div>
+  <div class="px-4 py-6 border-b border-ui-border">
+    <h3 class="px-3 text-xs font-semibold text-tx-main uppercase tracking-wider mb-3">Projects</h3>
+    <div class="flex flex-col space-y-1">
+      <button 
+        v-for="project in projects" 
+        :key="project.id"
+        class="w-full text-left px-3 py-2 text-sm rounded-corner transition-all duration-300 font-medium"
+        :class="[
+          activeProjectId === project.id 
+            ? 'bg-primary text-tx-on-primary shadow-sm border border-secondary' 
+            : 'bg-transparent text-tx-main hover:bg-ui-surface hover:text-tx-h border border-transparent'
+        ]"
+        @click="$emit('select', project.id)"
+      >
+        <span class="truncate block w-full">{{ project.title }}</span>
+      </button>
     </div>
   </div>
 </template>
