@@ -1,0 +1,40 @@
+<script setup lang="ts">
+defineProps<{
+  item: any;
+}>();
+</script>
+
+<template>
+  <div class="bg-ui-bg/80 border border-ui-border p-3.5 rounded-lg shadow-sm hover:border-ui-border hover:shadow-md transition-all cursor-pointer group relative">
+    <div class="flex justify-between items-start gap-2 mb-2">
+      <a :href="item.url" target="_blank" class="text-[14px] leading-snug font-medium text-tx-main hover:text-primary transition-colors no-underline line-clamp-3">
+        {{ item.title }}
+      </a>
+    </div>
+    
+    <div class="flex flex-wrap gap-1.5 mb-3">
+      <span 
+        v-for="label in item.labels" 
+        :key="label.name"
+        class="px-2 py-0.5 text-[10px] font-bold rounded-full border border-black/10 dark:border-white/10 flex items-center gap-1.5"
+        :style="{ backgroundColor: `#${label.color}20`, color: `var(--text-h)` }"
+      >
+        <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: `#${label.color}` }"></span>
+        {{ label.name }}
+      </span>
+    </div>
+    
+    <div class="flex justify-between items-center mt-auto">
+      <span class="text-xs font-mono text-tx-muted opacity-70">#{{ item.number }}</span>
+      <div class="flex -space-x-2 overflow-hidden">
+        <img 
+          v-for="user in item.assignees" 
+          :key="user.login"
+          :src="user.avatarUrl" 
+          :title="user.login"
+          class="inline-block h-6 w-6 rounded-full"
+        />
+      </div>
+    </div>
+  </div>
+</template>

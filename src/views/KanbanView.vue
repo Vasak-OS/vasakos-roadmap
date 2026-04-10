@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import KanbanCard from '@/components/kanban/KanbanCard.vue';
 
 const props = defineProps<{
   project: any;
@@ -38,10 +39,10 @@ const columns = computed(() => {
     <div 
       v-for="col in columns" 
       :key="col.name"
-      class="flex-shrink-0 w-80 bg-[var(--social-bg)] rounded-xl border border-[var(--border)] max-h-full flex flex-col"
+      class="flex-shrink-0 w-80 bg-ui-bg/80 rounded-corner border border-ui-border max-h-full flex flex-col"
     >
-      <div class="px-4 py-3 flex items-center justify-between border-b border-[var(--border)]">
-        <h3 class="font-medium text-[var(--text-h)] flex items-center gap-2 m-0 text-[15px]">
+      <div class="px-4 py-3 flex items-center justify-between border-b border-ui-border">
+        <h3 class="font-medium text-tx-main flex items-center gap-2 m-0 text-[15px]">
           <span 
             class="w-3 h-3 rounded-full block border"
             :class="{
@@ -57,42 +58,11 @@ const columns = computed(() => {
       </div>
       
       <div class="p-3 overflow-y-auto flex-1 custom-scrollbar space-y-3">
-        <div 
+        <KanbanCard 
           v-for="item in col.items" 
           :key="item.id"
-          class="bg-[var(--bg)] border border-[var(--border)] p-3.5 rounded-lg shadow-sm hover:border-[var(--accent-border)] hover:shadow-md transition-all cursor-pointer group relative"
-        >
-          <div class="flex justify-between items-start gap-2 mb-2">
-            <a :href="item.url" target="_blank" class="text-[14px] leading-snug font-medium text-[var(--text-h)] hover:text-[var(--accent)] transition-colors no-underline line-clamp-3">
-              {{ item.title }}
-            </a>
-          </div>
-          
-          <div class="flex flex-wrap gap-1.5 mb-3">
-            <span 
-              v-for="label in item.labels" 
-              :key="label.name"
-              class="px-2 py-0.5 text-[10px] font-bold rounded-full border border-black/10 dark:border-white/10 flex items-center gap-1.5"
-              :style="{ backgroundColor: `#${label.color}20`, color: `var(--text-h)` }"
-            >
-             <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: `#${label.color}` }"></span>
-             {{ label.name }}
-            </span>
-          </div>
-          
-          <div class="flex justify-between items-center mt-auto">
-            <span class="text-xs font-mono text-[var(--text)] opacity-70">#{{ item.number }}</span>
-            <div class="flex -space-x-2 overflow-hidden">
-              <img 
-                v-for="user in item.assignees" 
-                :key="user.login"
-                :src="user.avatarUrl" 
-                :title="user.login"
-                class="inline-block h-6 w-6 rounded-full ring-2 ring-[var(--bg)]"
-              />
-            </div>
-          </div>
-        </div>
+          :item="item"
+        />
       </div>
     </div>
   </div>
