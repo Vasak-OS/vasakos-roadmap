@@ -1,11 +1,29 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import KanbanCard from '@/components/kanban/KanbanCard.vue';
 import KanbanColumn from '@/components/kanban/KanbanColumn.vue';
 
 const props = defineProps<{
   project: any;
 }>();
+
+const PAGE_SIZE = 6;
+const visibleByColumn = ref<Record<string, number>>({});
+const backlogVisible = ref(PAGE_SIZE);
+
+const getItemTimestamp = (item: any) => {
+  const dateCandidate = item.updatedAt || item.createdAt || item.closedAt || item.mergedAt || item.publishedAt;
+  const timestamp = dateCandidate ? Date.parse(dateCandidate) : Number.NaN;
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+};
+
+const sortItemsByRecent = (items: any[]) => {
+  return [...items].sort((a: any, b: any) => {
+    const dateDiff = getItemTimestamp(b) - getItemTimestamp(a);
+    if (dateDiff !== 0) return dateDiff;
+    return (b.number || 0) - (a.number || 0);
+  });
+};
 
 const columns = computed(() => {
   if (!props.project) return [];
@@ -29,7 +47,7 @@ const columns = computed(() => {
 
   return sortedStatuses.map(status => ({
     name: status,
-    items: props.project.items.filter((i: any) => i.status === status)
+    items: sortItemsByRecent(props.project.items.filter((i: any) => i.status === status))
   }));
 });
 
@@ -40,6 +58,39 @@ const activeColumns = computed(() => {
 const backlogItems = computed(() => {
   const noStatusCol = columns.value.find(c => c.name === 'No Status');
   return noStatusCol ? noStatusCol.items : [];
+});
+
+const getVisibleCount = (columnName: string) => {
+  return visibleByColumn.value[columnName] ?? PAGE_SIZE;
+};
+
+const visibleItemsForColumn = (column: { name: string; items: any[] }) => {
+  return column.items.slice(0, getVisibleCount(column.name));
+};
+
+const hasMoreInColumn = (column: { name: string; items: any[] }) => {
+  return column.items.length > getVisibleCount(column.name);
+};
+
+const showMoreInColumn = (columnName: string) => {
+  visibleByColumn.value[columnName] = getVisibleCount(columnName) + PAGE_SIZE;
+};
+
+const visibleBacklogItems = computed(() => {
+  return backlogItems.value.slice(0, backlogVisible.value);
+});
+
+const hasMoreBacklog = computed(() => {
+  return backlogItems.value.length > backlogVisible.value;
+});
+
+const showMoreBacklog = () => {
+  backlogVisible.value += PAGE_SIZE;
+};
+
+watch(() => props.project?.id, () => {
+  visibleByColumn.value = {};
+  backlogVisible.value = PAGE_SIZE;
 });
 
 </script>
@@ -56,10 +107,19 @@ const backlogItems = computed(() => {
         :count="col.items.length"
       >
         <KanbanCard 
-          v-for="item in col.items" 
+          v-for="item in visibleItemsForColumn(col)" 
           :key="item.id"
           :item="item"
         />
+
+        <button
+          v-if="hasMoreInColumn(col)"
+          type="button"
+          @click="showMoreInColumn(col.name)"
+          class="col-span-full w-full px-3 py-2 text-sm font-medium rounded-md border border-ui-border bg-ui-bg/80 text-tx-main hover:text-secondary hover:border-secondary transition-colors"
+        >
+          Mostrar 6 más
+        </button>
       </KanbanColumn>
     </div>
 
@@ -72,10 +132,19 @@ const backlogItems = computed(() => {
       </h3>
       <div class="backlog-grid">
         <KanbanCard 
-          v-for="item in backlogItems" 
+          v-for="item in visibleBacklogItems" 
           :key="item.id"
           :item="item"
         />
+
+        <button
+          v-if="hasMoreBacklog"
+          type="button"
+          @click="showMoreBacklog"
+          class="col-span-full w-full px-3 py-2 text-sm font-medium rounded-md border border-ui-border bg-ui-bg/80 text-tx-main hover:text-secondary hover:border-secondary transition-colors"
+        >
+          Mostrar 6 más
+        </button>
       </div>
     </div>
   </div>
