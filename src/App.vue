@@ -40,13 +40,16 @@ const handleTabChange = (tabId: string) => {
         />
       </aside>
       
-<main class="flex-1 overflow-y-auto overflow-x-hidden relative">
-        <KeepAlive>
-          <component 
-            :is="activeTab === 'kanban' ? KanbanView : activeTab === 'metrics' ? MetricsView : activeTab === 'collaborators' ? CollaboratorsView : GoodFirstIssuesView"
-            :project="activeProjectData"
-          />
-        </KeepAlive>
+      <main class="flex-1 overflow-y-auto overflow-x-hidden relative">
+        <Transition name="view-change" mode="out-in">
+          <KeepAlive>
+            <component 
+              :is="activeTab === 'kanban' ? KanbanView : activeTab === 'metrics' ? MetricsView : activeTab === 'collaborators' ? CollaboratorsView : GoodFirstIssuesView"
+              :key="activeTab"
+              :project="activeProjectData"
+            />
+          </KeepAlive>
+        </Transition>
       </main>
     </div>
   </div>
@@ -59,5 +62,16 @@ const handleTabChange = (tabId: string) => {
   max-width: 100% !important;
   border: none !important;
   display: block !important;
+}
+
+.view-change-enter-active,
+.view-change-leave-active {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.view-change-enter-from,
+.view-change-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
 }
 </style>
