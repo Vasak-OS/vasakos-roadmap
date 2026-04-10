@@ -7,6 +7,7 @@ import Tabs from '@/components/Tabs.vue';
 import KanbanView from '@/views/KanbanView.vue';
 import MetricsView from '@/views/MetricsView.vue';
 import CollaboratorsView from '@/views/CollaboratorsView.vue';
+import GoodFirstIssuesView from '@/views/GoodFirstIssuesView.vue';
 
 const projects = ref(githubData.projects || []);
 const activeProjectId = ref<string | null>(projects.value.length > 0 ? projects.value[0].id : null);
@@ -42,7 +43,7 @@ const handleTabChange = (tabId: string) => {
 <main class="flex-1 overflow-y-auto overflow-x-hidden relative">
         <KeepAlive>
           <component 
-            :is="activeTab === 'kanban' ? KanbanView : activeTab === 'metrics' ? MetricsView : CollaboratorsView"
+            :is="activeTab === 'kanban' ? KanbanView : activeTab === 'metrics' ? MetricsView : activeTab === 'collaborators' ? CollaboratorsView : GoodFirstIssuesView"
             :project="activeProjectData"
           />
         </KeepAlive>

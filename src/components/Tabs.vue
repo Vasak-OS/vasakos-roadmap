@@ -8,7 +8,8 @@ defineEmits(['change']);
 const tabs = [
   { id: 'kanban', label: 'Kanban Board', icon: 'table-columns' },
   { id: 'metrics', label: 'Project Metrics', icon: 'chart-pie' },
-  { id: 'collaborators', label: 'Collaborator Stats', icon: 'users' }
+  { id: 'collaborators', label: 'Collaborator Stats', icon: 'users' },
+  { id: 'good-first-issues', label: 'Good First Issues', icon: 'list' }
 ];
 </script>
 
