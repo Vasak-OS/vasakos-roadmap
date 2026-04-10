@@ -30,7 +30,7 @@ const handleTabChange = (tabId: string) => {
   <div class="h-screen font-sans antialiased flex flex-col overflow-hidden">
     
     <div class="flex flex-1 overflow-hidden p-2">
-      <aside class="w-60 h-[calc(100vh-40px)] flex-shrink-0 border border-ui-border bg-ui-bg/80 rounded-corner flex flex-col overflow-y-auto justify-between">        
+      <aside class="w-60 h-[calc(100vh-16px)] flex-shrink-0 border border-ui-border bg-ui-bg/80 rounded-corner flex flex-col overflow-y-auto justify-between">        
         <Tabs :activeTab="activeTab" @change="handleTabChange" />
         <BoardSelector 
           :projects="projects"
