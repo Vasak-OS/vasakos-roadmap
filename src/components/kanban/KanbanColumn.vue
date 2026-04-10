@@ -6,7 +6,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex-shrink-0 w-80 bg-ui-bg/80 rounded-corner border border-ui-border max-h-full flex flex-col">
+  <div class="basis-80 min-w-80 flex-1 bg-ui-bg/80 rounded-corner border border-ui-border max-h-full flex flex-col">
     <div class="px-4 py-3 flex items-center justify-between border-b border-ui-border">
       <h3 class="font-medium text-tx-main flex items-center gap-2 m-0 text-[15px]">
         <font-awesome-icon 
