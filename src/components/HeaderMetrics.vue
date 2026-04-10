@@ -24,27 +24,27 @@ const globalStats = computed(() => {
 </script>
 
 <template>
-  <header class="flex flex-col md:flex-row justify-between items-center py-6 px-8 border-b border-[var(--border)] bg-[var(--bg)] text-[var(--text-h)]">
+  <header class="flex flex-col md:flex-row justify-between items-center px-8">
     <div class="flex items-center gap-4">
       <img src="/favicon.svg" alt="Vasak OS" class="w-12 h-12" onerror="this.src='https://github.com/vasakos.png'" />
       <div>
         <h1 class="text-2xl font-semibold !m-0 !tracking-normal">Vasak OS</h1>
-        <p class="text-sm opacity-70">Project Roadmap & Progress Tracker</p>
+        <p class="text-sm text-tx-muted">Project Roadmap & Progress Tracker</p>
       </div>
     </div>
     
-    <div class="flex items-center gap-6 mt-4 md:mt-0 bg-[var(--social-bg)] py-3 px-6 rounded-xl border border-[var(--border)] shadow-[var(--shadow)]">
+    <div class="flex items-center gap-6 mt-4 md:mt-0 bg-ui-bg/80 py-3 px-6 rounded-corner border border-ui-border shadow-sm">
       <div class="flex flex-col items-center">
         <span class="text-xs uppercase tracking-wider opacity-70 mb-1">Global Progress</span>
         <div class="flex items-center gap-2">
-          <div class="w-24 bg-[var(--border)] h-2.5 rounded-full overflow-hidden">
-            <div class="h-full bg-[var(--accent)] transition-all duration-500 ease-out" :style="{ width: `${globalStats.progress}%` }"></div>
+          <div class="w-24 bg-ui-surface h-2.5 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-br from-secondary to-primary transition-all duration-500 ease-out" :style="{ width: `${globalStats.progress}%` }"></div>
           </div>
           <span class="font-mono text-sm font-bold">{{ globalStats.progress }}%</span>
         </div>
       </div>
       
-      <div class="w-px h-8 bg-[var(--border)]"></div>
+      <div class="w-px h-8 bg-ui-border"></div>
       
       <div class="flex flex-col items-center">
         <span class="text-xs uppercase tracking-wider opacity-70 mb-1">Tasks Done</span>
