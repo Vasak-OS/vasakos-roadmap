@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import githubData from '@/data.json';
 
-import BoardSelector from '@/components/BoardSelector.vue';
-import Tabs from '@/components/Tabs.vue';
-import KanbanView from '@/views/KanbanView.vue';
-import MetricsView from '@/views/MetricsView.vue';
-import CollaboratorsView from '@/views/CollaboratorsView.vue';
-import GoodFirstIssuesView from '@/views/GoodFirstIssuesView.vue';
+import AppSidebar from '@/components/layout/AppSidebar.vue';
 
 const projects = ref(githubData.projects || []);
 const activeProjectId = ref<string | null>(projects.value.length > 0 ? projects.value[0].id : null);
-const activeTab = ref('kanban');
+const router = useRouter();
+const route = useRoute();
 
 const activeProjectData = computed(() => {
   return projects.value.find((p: any) => p.id === activeProjectId.value) || null;
 });
+
+const activeTab = computed(() => String(route.name ?? 'kanban'));
 
 const theme = ref<'light' | 'dark'>('light');
 
@@ -40,60 +39,70 @@ const handleProjectSelect = (id: string) => {
 };
 
 const handleTabChange = (tabId: string) => {
-  activeTab.value = tabId;
+  if (route.name !== tabId) {
+    router.push({ name: tabId });
+  }
 };
 </script>
 
 <template>
-  <div class="h-screen font-sans antialiased flex flex-col overflow-hidden">
-    
-    <div class="flex flex-1 overflow-hidden p-2">
-      <aside
-        class="w-74 h-[calc(100vh-16px)] flex-shrink-0 border border-ui-border bg-ui-bg/80 rounded-corner flex flex-col overflow-y-auto justify-between">
-        <div>
-          <Tabs :activeTab="activeTab" @change="handleTabChange" />
+  <div class="app-shell font-sans antialiased">
+    <AppSidebar
+      :projects="projects"
+      :activeProjectId="activeProjectId"
+      :activeTab="activeTab"
+      :theme="theme"
+      @select-project="handleProjectSelect"
+      @change-tab="handleTabChange"
+      @toggle-theme="toggleTheme"
+    />
 
-          <div class="px-4 pb-4">
-            <button
-              type="button"
-              @click="toggleTheme"
-              class="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-md border border-ui-border bg-ui-bg/80 text-tx-main hover:text-secondary hover:border-secondary transition-all duration-300"
-            >
-              <font-awesome-icon :icon="theme === 'dark' ? ['fas', 'sun'] : ['fas', 'moon']" class="h-4 w-4" />
-              <span>{{ theme === 'dark' ? 'Tema claro' : 'Tema oscuro' }}</span>
-            </button>
-          </div>
-        </div>
-
-        <BoardSelector 
-          :projects="projects"
-          :activeProjectId="activeProjectId"
-          @select="handleProjectSelect"
-        />
-      </aside>
-      
-      <main class="flex-1 overflow-y-auto overflow-x-hidden relative">
+    <main class="app-shell__main">
+      <router-view v-slot="{ Component }">
         <Transition name="view-change" mode="out-in">
           <KeepAlive>
-            <component 
-              :is="activeTab === 'kanban' ? KanbanView : activeTab === 'metrics' ? MetricsView : activeTab === 'collaborators' ? CollaboratorsView : GoodFirstIssuesView"
-              :key="activeTab"
-              :project="activeProjectData"
-            />
+            <component :is="Component" :key="route.fullPath" :project="activeProjectData" />
           </KeepAlive>
         </Transition>
-      </main>
-    </div>
+      </router-view>
+    </main>
   </div>
 </template>
 
 <style>
-/* Remove the hardcoded #app max-width from old styles if present that breaks full width */
 #app {
   width: 100% !important;
   max-width: 100% !important;
   border: none !important;
   display: block !important;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+
+.app-shell__main {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-ui-border);
+  border-radius: var(--radius-corner);
+  background: color-mix(in srgb, var(--color-ui-bg) 82%, transparent);
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    flex-direction: row;
+  }
+
+  .app-shell__main {
+    flex: 1;
+  }
 }
 
 .view-change-enter-active,
