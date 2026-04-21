@@ -46,7 +46,7 @@ const handleChangeTab = (tabId: string) => {
 </script>
 
 <template>
-  <aside class="app-sidebar md:h-screen pb-4 ">
+  <aside class="w-full p-2 pr-0 sticky top-0 md:w-[18.5rem] md:shrink-0 md:h-screen">
     <div class="app-sidebar__desktop hidden md:flex h-full flex-col justify-between bg-ui-bg border-r border-ui-border rounded-corner">
       <div>
         <div class="px-4 py-6 flex items-center gap-3">
@@ -170,16 +170,3 @@ const handleChangeTab = (tabId: string) => {
     </div>
   </aside>
 </template>
-
-<style scoped>
-.app-sidebar {
-  width: 100%;
-}
-
-@media (min-width: 768px) {
-  .app-sidebar {
-    width: 18.5rem;
-    flex-shrink: 0;
-  }
-}
-</style>

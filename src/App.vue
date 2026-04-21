@@ -46,7 +46,7 @@ const handleTabChange = (tabId: string) => {
 </script>
 
 <template>
-  <div class="app-shell font-sans antialiased">
+  <div class="min-h-screen flex flex-col gap-3 p-2 overflow-hidden font-sans antialiased md:h-screen md:flex-row md:gap-0 md:p-0">
     <AppSidebar
       :projects="projects"
       :activeProjectId="activeProjectId"
@@ -57,9 +57,15 @@ const handleTabChange = (tabId: string) => {
       @toggle-theme="toggleTheme"
     />
 
-    <main class="app-shell__main">
+    <main class="min-h-0 flex-1 overflow-hidden md:h-screen md:overflow-y-auto md:overflow-x-hidden p-2 pl-0">
       <router-view v-slot="{ Component }">
-        <Transition name="view-change" mode="out-in">
+        <Transition
+          mode="out-in"
+          enter-active-class="transition-all duration-200 ease-out"
+          enter-from-class="opacity-0 translate-y-2"
+          leave-active-class="transition-all duration-200 ease-in"
+          leave-to-class="opacity-0 translate-y-2"
+        >
           <KeepAlive>
             <component :is="Component" :key="route.fullPath" :project="activeProjectData" />
           </KeepAlive>
@@ -75,44 +81,5 @@ const handleTabChange = (tabId: string) => {
   max-width: 100% !important;
   border: none !important;
   display: block !important;
-}
-
-.app-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.5rem;
-  overflow: hidden;
-}
-
-.app-shell__main {
-  min-height: 0;
-  flex: 1;
-  overflow: hidden;
-  border: 1px solid var(--color-ui-border);
-  border-radius: var(--radius-corner);
-  background: color-mix(in srgb, var(--color-ui-bg) 82%, transparent);
-}
-
-@media (min-width: 768px) {
-  .app-shell {
-    flex-direction: row;
-  }
-
-  .app-shell__main {
-    flex: 1;
-  }
-}
-
-.view-change-enter-active,
-.view-change-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.view-change-enter-from,
-.view-change-leave-to {
-  opacity: 0;
-  transform: translateY(10px);
 }
 </style>
