@@ -37,6 +37,101 @@ const orderedPalette = [
   catColors.flamingo, catColors.pink
 ];
 
+const getRepoName = (item: any) => item.repository?.nameWithOwner || item.repository?.name || item.url?.split('/').slice(3, 5).join('/') || 'Unknown';
+
+const getAuthorLogin = (item: any) => item.author?.login || 'Unknown';
+
+const getLinkedCount = (item: any) => (item.relatedTickets?.length || 0) + (item.closingIssuesReferences?.length || 0);
+
+const isPullRequest = (item: any) => String(item.url || '').includes('/pull/');
+
+const isIssue = (item: any) => String(item.url || '').includes('/issues/');
+
+const projectSummary = computed(() => {
+  if (!props.project) return null;
+
+  const repos = new Map<string, number>();
+  const authors = new Map<string, number>();
+  let totalComments = 0;
+  let totalLinked = 0;
+  let totalReviews = 0;
+  let totalItems = 0;
+  let totalPRs = 0;
+  let totalIssues = 0;
+
+  props.project.items.forEach((item: any) => {
+    totalItems++;
+    totalComments += item.commentsCount || 0;
+    totalLinked += getLinkedCount(item);
+    totalReviews += item.reviewsCount || 0;
+
+    const repoName = getRepoName(item);
+    repos.set(repoName, (repos.get(repoName) || 0) + 1);
+
+    const authorLogin = getAuthorLogin(item);
+    authors.set(authorLogin, (authors.get(authorLogin) || 0) + 1);
+
+    if (isPullRequest(item)) totalPRs++;
+    if (isIssue(item)) totalIssues++;
+  });
+
+  const topRepo = [...repos.entries()].sort((a, b) => b[1] - a[1])[0] || ['Unknown', 0];
+
+  return {
+    totalItems,
+    totalRepos: repos.size,
+    totalAuthors: authors.size,
+    totalComments,
+    totalLinked,
+    totalReviews,
+    totalPRs,
+    totalIssues,
+    topRepo
+  };
+});
+
+const repositoryData = computed(() => {
+  if (!props.project) return null;
+
+  const counts: Record<string, number> = {};
+  props.project.items.forEach((item: any) => {
+    const repoName = getRepoName(item);
+    counts[repoName] = (counts[repoName] || 0) + 1;
+  });
+
+  const labels = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 10);
+  return {
+    labels,
+    datasets: [{
+      label: 'Items by repository',
+      data: labels.map(label => counts[label]),
+      backgroundColor: catColors.sapphire,
+      borderRadius: 6
+    }]
+  };
+});
+
+const authorData = computed(() => {
+  if (!props.project) return null;
+
+  const counts: Record<string, number> = {};
+  props.project.items.forEach((item: any) => {
+    const authorLogin = getAuthorLogin(item);
+    counts[authorLogin] = (counts[authorLogin] || 0) + 1;
+  });
+
+  const labels = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 10);
+  return {
+    labels,
+    datasets: [{
+      label: 'Items authored',
+      data: labels.map(label => counts[label]),
+      backgroundColor: catColors.mauve,
+      borderRadius: 6
+    }]
+  };
+});
+
 // 1. Board Distribution (Progreso del Proyecto)
 const statusData = computed(() => {
   if (!props.project) return null;
@@ -267,6 +362,33 @@ const radarOptions = {
 <template>
   <div class="px-4 h-full overflow-y-auto custom-scrollbar w-full">
     <div v-if="project" class="flex flex-col gap-6 w-full">
+
+      <div v-if="projectSummary" class="grid grid-cols-2 lg:grid-cols-6 gap-2">
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Items</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ projectSummary.totalItems }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Repos</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ projectSummary.totalRepos }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Authors</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ projectSummary.totalAuthors }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Comments</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ projectSummary.totalComments }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Linked</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ projectSummary.totalLinked }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Reviews</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ projectSummary.totalReviews }}</p>
+        </div>
+      </div>
       
       <!-- Section 1: Overview -->
       <div>
@@ -299,6 +421,33 @@ const radarOptions = {
           />
           <MetricsChart 
             v-if="workloadStateData" title="Tickets Status by Developer" :icon="['fas', 'gauge-high']" type="bar" :chartData="workloadStateData" :chartOptions="stackedOptions" class="min-h-[350px]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-xl font-bold text-tx-main mb-6 flex items-center gap-2">
+          <font-awesome-icon :icon="['fas', 'code-branch']" class="text-secondary" />
+          Repository & Authorship
+        </h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <MetricsChart
+            v-if="repositoryData && repositoryData.labels.length > 0"
+            title="Items by Repository"
+            :icon="['fab', 'github']"
+            type="bar"
+            :chartData="repositoryData"
+            :chartOptions="{ indexAxis: 'y', plugins: { legend: { display: false } } }"
+            class="min-h-[350px]"
+          />
+          <MetricsChart
+            v-if="authorData && authorData.labels.length > 0"
+            title="Items by Author"
+            :icon="['fas', 'pen-nib']"
+            type="bar"
+            :chartData="authorData"
+            :chartOptions="{ indexAxis: 'y', plugins: { legend: { display: false } } }"
+            class="min-h-[350px]"
           />
         </div>
       </div>

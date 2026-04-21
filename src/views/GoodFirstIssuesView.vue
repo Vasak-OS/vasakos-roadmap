@@ -10,6 +10,31 @@ const search = ref('');
 
 const normalize = (value: string) => value.toLowerCase().trim();
 
+const getRepoName = (item: any) => item.repository?.nameWithOwner || item.repository?.name || item.url?.split('/').slice(3, 5).join('/') || 'Unknown';
+
+const getLinkedCount = (item: any) => (item.relatedTickets?.length || 0) + (item.closingIssuesReferences?.length || 0);
+
+const summaryStats = computed(() => {
+  if (!props.project?.items) return null;
+
+  const repos = new Set<string>();
+  let totalComments = 0;
+  let totalLinked = 0;
+
+  goodFirstIssues.value.forEach((item: any) => {
+    repos.add(getRepoName(item));
+    totalComments += item.commentsCount || 0;
+    totalLinked += getLinkedCount(item);
+  });
+
+  return {
+    totalIssues: goodFirstIssues.value.length,
+    repos: repos.size,
+    totalComments,
+    totalLinked
+  };
+});
+
 const goodFirstIssues = computed(() => {
   if (!props.project?.items) return [];
 
@@ -29,9 +54,15 @@ const goodFirstIssues = computed(() => {
 
 const filteredIssues = computed(() => {
   const query = normalize(search.value);
-  if (!query) return goodFirstIssues.value;
+  const baseItems = [...goodFirstIssues.value].sort((a: any, b: any) => {
+    const commentsDiff = (b.commentsCount || 0) - (a.commentsCount || 0);
+    if (commentsDiff !== 0) return commentsDiff;
+    return normalize(a.title || '').localeCompare(normalize(b.title || ''));
+  });
 
-  return goodFirstIssues.value.filter((item: any) => {
+  if (!query) return baseItems;
+
+  return baseItems.filter((item: any) => {
     const title = normalize(item.title || '');
     const number = String(item.number || '');
     const repo = normalize(item.url || '');
@@ -45,6 +76,25 @@ const filteredIssues = computed(() => {
 <template>
   <div class="px-4 py-4 h-full overflow-y-auto custom-scrollbar">
     <div v-if="project" class="flex flex-col gap-4">
+      <div v-if="summaryStats" class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Issues</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ summaryStats.totalIssues }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Repos</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ summaryStats.repos }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Comments</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ summaryStats.totalComments }}</p>
+        </div>
+        <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-4">
+          <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Linked</p>
+          <p class="text-2xl font-bold text-tx-main !mb-0">{{ summaryStats.totalLinked }}</p>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <h2 class="text-xl font-bold text-tx-main !m-0 flex items-center gap-2">
           <font-awesome-icon icon="list" class="text-primary" />

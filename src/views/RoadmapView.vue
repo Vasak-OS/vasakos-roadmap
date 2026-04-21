@@ -55,6 +55,10 @@ const roadmapItems = computed(() => {
         url: item.url,
         status: item.status || 'No Status',
         githubState: item.githubState || 'OPEN',
+        isDependency: (item.labels || []).some((label: any) => String(label.name || '').toLowerCase() === 'dependencies'),
+        commentsCount: item.commentsCount || 0,
+        relatedTicketsCount: item.relatedTickets?.length || 0,
+        closingIssuesCount: item.closingIssuesReferences?.length || 0,
         startTs,
         endTs,
         durationDays: Math.max(1, Math.ceil((endTs - startTs) / DAY_MS))
@@ -172,6 +176,12 @@ const barStyle = (item: any) => {
               >
                 {{ item.title }}
               </a>
+              <span class="ml-auto flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-tx-muted">
+                <span v-if="item.commentsCount" class="rounded-full border border-ui-border bg-ui-surface/60 px-1.5 py-0.5">{{ item.commentsCount }} c</span>
+                <span v-if="item.relatedTicketsCount || item.closingIssuesCount" class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-cyan-300">
+                  {{ item.relatedTicketsCount + item.closingIssuesCount }} links
+                </span>
+              </span>
             </div>
 
             <div class="relative h-5 rounded-full border border-ui-border bg-ui-surface/50 overflow-hidden">

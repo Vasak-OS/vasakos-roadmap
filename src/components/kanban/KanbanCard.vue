@@ -31,6 +31,16 @@ const githubLinkLabel = computed(() => {
         {{ item.title }}
       </a>
     </div>
+
+    <div v-if="item.author || item.repository" class="mb-2 flex flex-wrap items-center gap-2 text-[10px] text-tx-muted">
+      <span v-if="item.author" class="inline-flex items-center gap-1 rounded-full border border-ui-border bg-ui-surface/60 px-2 py-0.5">
+        <span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+        @{{ item.author.login }}
+      </span>
+      <span v-if="item.repository" class="inline-flex items-center gap-1 rounded-full border border-ui-border bg-ui-surface/60 px-2 py-0.5 capitalize">
+        {{ item.repository.nameWithOwner || item.repository.name }}
+      </span>
+    </div>
     
     <div class="flex flex-wrap gap-1.5 mb-3">
       <span 
@@ -41,6 +51,21 @@ const githubLinkLabel = computed(() => {
       >
         <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: `#${label.color}` }"></span>
         {{ label.name }}
+      </span>
+    </div>
+
+    <div v-if="item.commentsCount || item.relatedTickets?.length || item.closingIssuesReferences?.length || item.reviewsCount" class="mb-3 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-tx-muted">
+      <span v-if="item.commentsCount" class="rounded-full border border-ui-border bg-ui-surface/60 px-2 py-0.5">
+        {{ item.commentsCount }} comments
+      </span>
+      <span v-if="item.relatedTickets?.length" class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-cyan-300">
+        {{ item.relatedTickets.length }} related
+      </span>
+      <span v-if="item.closingIssuesReferences?.length" class="rounded-full border border-secondary/30 bg-secondary/10 px-2 py-0.5 text-secondary">
+        closes {{ item.closingIssuesReferences.length }}
+      </span>
+      <span v-if="item.reviewsCount" class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-300">
+        {{ item.reviewsCount }} reviews
       </span>
     </div>
     

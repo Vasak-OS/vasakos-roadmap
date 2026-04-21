@@ -11,6 +11,34 @@ const PAGE_SIZE = 6;
 const visibleByColumn = ref<Record<string, number>>({});
 const backlogVisible = ref(PAGE_SIZE);
 
+const getRepoName = (item: any) => item.repository?.nameWithOwner || item.repository?.name || item.url?.split('/').slice(3, 5).join('/') || 'Unknown';
+
+const getLinkedCount = (item: any) => (item.relatedTickets?.length || 0) + (item.closingIssuesReferences?.length || 0);
+
+const boardSummary = computed(() => {
+  if (!props.project) return null;
+
+  const repos = new Set<string>();
+  let totalComments = 0;
+  let totalLinked = 0;
+  let totalReviews = 0;
+
+  props.project.items.forEach((item: any) => {
+    repos.add(getRepoName(item));
+    totalComments += item.commentsCount || 0;
+    totalLinked += getLinkedCount(item);
+    totalReviews += item.reviewsCount || 0;
+  });
+
+  return {
+    totalItems: props.project.items.length,
+    totalRepos: repos.size,
+    totalComments,
+    totalLinked,
+    totalReviews
+  };
+});
+
 const getItemTimestamp = (item: any) => {
   const dateCandidate = item.updatedAt || item.createdAt || item.closedAt || item.mergedAt || item.publishedAt;
   const timestamp = dateCandidate ? Date.parse(dateCandidate) : Number.NaN;
@@ -97,6 +125,29 @@ watch(() => props.project?.id, () => {
 
 <template>
   <div v-if="project" class="flex flex-col h-full overflow-y-auto kanban-scroll">
+    <div v-if="boardSummary" class="grid grid-cols-2 lg:grid-cols-5 gap-2 px-4 pt-3 pb-1">
+      <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-3">
+        <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Items</p>
+        <p class="text-lg font-bold text-tx-main !mb-0">{{ boardSummary.totalItems }}</p>
+      </div>
+      <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-3">
+        <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Repos</p>
+        <p class="text-lg font-bold text-tx-main !mb-0">{{ boardSummary.totalRepos }}</p>
+      </div>
+      <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-3">
+        <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Comments</p>
+        <p class="text-lg font-bold text-tx-main !mb-0">{{ boardSummary.totalComments }}</p>
+      </div>
+      <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-3">
+        <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Linked</p>
+        <p class="text-lg font-bold text-tx-main !mb-0">{{ boardSummary.totalLinked }}</p>
+      </div>
+      <div class="rounded-corner border border-ui-border bg-ui-bg/80 p-3 col-span-2 lg:col-span-1">
+        <p class="text-[10px] uppercase tracking-wider text-tx-muted !mb-1">Reviews</p>
+        <p class="text-lg font-bold text-tx-main !mb-0">{{ boardSummary.totalReviews }}</p>
+      </div>
+    </div>
+
     <!-- Top Kanban Boards -->
     <div class="flex gap-6 px-4 overflow-x-auto items-start custom-scrollbar flex-shrink-0 mb-2"
       style="min-height: 500px;">
