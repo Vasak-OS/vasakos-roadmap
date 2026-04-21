@@ -5,7 +5,7 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/kanban'
+      redirect: '/roadmap'
     },
     {
       path: '/kanban',
