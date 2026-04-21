@@ -26,6 +26,11 @@ const router = createRouter({
       path: '/good-first-issues',
       name: 'good-first-issues',
       component: () => import('@/views/GoodFirstIssuesView.vue')
+    },
+    {
+      path: '/roadmap',
+      name: 'roadmap',
+      component: () => import('@/views/RoadmapView.vue')
     }
   ]
 });

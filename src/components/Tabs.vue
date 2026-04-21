@@ -6,6 +6,7 @@ defineProps<{
 defineEmits(['change']);
 
 const tabs = [
+  { id: 'roadmap', label: 'Execution Roadmap', icon: 'gauge-high' },
   { id: 'kanban', label: 'Kanban Board', icon: 'table-columns' },
   { id: 'metrics', label: 'Project Metrics', icon: 'chart-pie' },
   { id: 'collaborators', label: 'Collaborator Stats', icon: 'users' },
