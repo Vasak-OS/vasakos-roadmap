@@ -90,14 +90,15 @@ const doneCount = computed(() => {
   }).length;
 });
 
+const timelineTickPositions = [0, 20, 40, 60, 80, 100];
+
 const timelineTicks = computed(() => {
-  const count = 6;
-  return Array.from({ length: count }, (_, index) => {
-    const ratio = count === 1 ? 0 : index / (count - 1);
+  return timelineTickPositions.map((left, index) => {
+    const ratio = left / 100;
     const ts = minTs.value + spanTs.value * ratio;
     return {
       key: index,
-      left: ratio * 100,
+      left,
       label: new Intl.DateTimeFormat('es-AR', { month: 'short', year: 'numeric' }).format(ts)
     };
   });
@@ -114,36 +115,36 @@ const barStyle = (item: any) => {
 </script>
 
 <template>
-  <div class="h-full overflow-y-auto px-4 py-4">
-    <div v-if="project" class="space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-3">
+  <div class="h-full overflow-y-auto px-2 py-2">
+    <div v-if="project" class="space-y-2">
+      <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 class="text-xl font-bold text-tx-main !m-0 flex items-center gap-2">
+          <h2 class="text-base font-bold text-tx-main !m-0 flex items-center gap-2">
             <font-awesome-icon icon="gauge-high" class="text-primary" />
             Execution Roadmap
           </h2>
-          <p class="text-sm text-tx-muted !mb-0 mt-1">{{ rangeLabel }}</p>
+          <p class="text-[11px] text-tx-muted !mb-0 mt-0.5">{{ rangeLabel }}</p>
         </div>
 
-        <div class="flex items-center gap-2 text-xs">
-          <span class="px-2 py-1 rounded-md border border-ui-border bg-ui-bg/80 text-tx-main">
+        <div class="flex flex-wrap items-center gap-1 text-[10px]">
+          <span class="px-1.5 py-0.5 rounded-md border border-ui-border bg-ui-bg/80 text-tx-main">
             Total: {{ roadmapItems.length }}
           </span>
-          <span class="px-2 py-1 rounded-md border border-ui-border bg-ui-bg/80 text-tx-main">
+          <span class="px-1.5 py-0.5 rounded-md border border-ui-border bg-ui-bg/80 text-tx-main">
             Done: {{ doneCount }}
           </span>
         </div>
       </div>
 
       <div v-if="roadmapItems.length > 0" class="overflow-x-auto rounded-corner border border-ui-border bg-ui-bg/70">
-        <div class="min-w-[980px]">
-          <div class="grid grid-cols-[minmax(18rem,24rem)_1fr] gap-4 border-b border-ui-border px-4 py-3">
-            <div class="text-xs font-semibold uppercase tracking-wider text-tx-muted">Task</div>
-            <div class="relative h-8">
+        <div class="min-w-[820px]">
+          <div class="grid grid-cols-[minmax(12rem,16rem)_1fr] gap-2 border-b border-ui-border px-2 py-1.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-tx-muted">Task</div>
+            <div class="relative h-4">
               <div
                 v-for="tick in timelineTicks"
                 :key="tick.key"
-                class="absolute -translate-x-1/2 text-[11px] text-tx-muted"
+                class="absolute -translate-x-1/2 text-[9px] text-tx-muted"
                 :style="{ left: `${tick.left}%` }"
               >
                 {{ tick.label }}
@@ -154,20 +155,25 @@ const barStyle = (item: any) => {
           <div
             v-for="item in roadmapItems"
             :key="item.id"
-            class="grid grid-cols-[minmax(18rem,24rem)_1fr] gap-4 px-4 py-3 border-b border-ui-border last:border-b-0"
+            class="grid grid-cols-[minmax(12rem,16rem)_1fr] gap-2 px-2 py-1 border-b border-ui-border last:border-b-0"
           >
-            <div class="min-w-0 space-y-1">
-              <a :href="item.url" target="_blank" rel="noreferrer" class="block truncate text-sm font-medium text-tx-main hover:text-secondary">
+            <div class="min-w-0 flex items-center gap-1.5">
+              <span
+                class="h-1.5 w-1.5 rounded-full shrink-0"
+                :class="item.isDependency ? 'bg-blue-400' : isDoneItem(item) ? 'bg-status-success' : 'bg-secondary'"
+              ></span>
+              <a
+                :href="item.url"
+                target="_blank"
+                rel="noreferrer"
+                class="truncate text-[12px] font-medium text-tx-main hover:text-secondary"
+                :title="`${item.title} • ${item.status} • ${item.durationDays} días • ${dateLabel.format(item.startTs)}`"
+              >
                 {{ item.title }}
               </a>
-              <div class="flex items-center gap-2 text-xs text-tx-muted">
-                <span class="px-2 py-0.5 rounded-md border border-ui-border bg-ui-surface/60">{{ item.status }}</span>
-                <span>{{ item.durationDays }}d</span>
-                <span>{{ dateLabel.format(item.startTs) }}</span>
-              </div>
             </div>
 
-            <div class="relative h-9 rounded-md border border-ui-border bg-ui-surface/50">
+            <div class="relative h-5 rounded-full border border-ui-border bg-ui-surface/50 overflow-hidden">
               <div
                 v-for="tick in timelineTicks"
                 :key="`${item.id}-${tick.key}`"
@@ -176,7 +182,7 @@ const barStyle = (item: any) => {
               ></div>
 
               <div
-                class="absolute top-1/2 -translate-y-1/2 h-5 rounded-md bg-gradient-to-r from-secondary to-primary shadow-sm"
+                class="absolute top-1/2 -translate-y-1/2 h-3 rounded-full bg-gradient-to-r from-secondary to-primary shadow-sm"
                 :style="barStyle(item)"
                 :title="`${item.title} (${item.durationDays} días)`"
               ></div>
