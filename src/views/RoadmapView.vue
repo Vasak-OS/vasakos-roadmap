@@ -3,6 +3,8 @@ import { computed } from 'vue';
 
 const props = defineProps<{
   project: any;
+  rangeStartTs?: number;
+  rangeEndTs?: number;
 }>();
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -23,6 +25,9 @@ const isDoneItem = (item: any) => {
 const roadmapItems = computed(() => {
   if (!props.project?.items) return [];
 
+  const rangeStartTs = typeof props.rangeStartTs === 'number' ? props.rangeStartTs : Number.NEGATIVE_INFINITY;
+  const rangeEndTs = typeof props.rangeEndTs === 'number' ? props.rangeEndTs : Number.POSITIVE_INFINITY;
+
   return props.project.items
     .map((item: any) => {
       const startTs =
@@ -33,6 +38,8 @@ const roadmapItems = computed(() => {
         parseDate(item.mergedAt);
 
       if (startTs === null) return null;
+
+      if (startTs < rangeStartTs || startTs > rangeEndTs) return null;
 
       const rawEndTs =
         parseDate(item.closedAt) ??
@@ -77,11 +84,6 @@ const dateLabel = new Intl.DateTimeFormat('es-AR', {
   year: 'numeric'
 });
 
-const rangeLabel = computed(() => {
-  if (roadmapItems.value.length === 0) return 'Sin rango temporal';
-  return `${dateLabel.format(minTs.value)} - ${dateLabel.format(maxTs.value)}`;
-});
-
 const doneCount = computed(() => {
   return roadmapItems.value.filter((item: any) => {
     const state = String(item.githubState || '').toUpperCase();
@@ -123,7 +125,6 @@ const barStyle = (item: any) => {
             <font-awesome-icon icon="gauge-high" class="text-primary" />
             Execution Roadmap
           </h2>
-          <p class="text-[11px] text-tx-muted !mb-0 mt-0.5">{{ rangeLabel }}</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-1 text-[10px]">

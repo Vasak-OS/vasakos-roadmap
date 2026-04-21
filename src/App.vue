@@ -191,7 +191,12 @@ const handleDateRangeModeChange = (mode: DateRangeMode) => {
             leave-to-class="opacity-0 translate-y-2"
           >
             <KeepAlive>
-              <component :is="Component" :key="route.fullPath" :project="activeProjectData" />
+              <component
+                :is="Component"
+                :key="route.fullPath"
+                :project="activeProjectData"
+                v-bind="route.name === 'roadmap' ? { rangeStartTs: rangeBounds.startTs, rangeEndTs: rangeBounds.endTs } : {}"
+              />
             </KeepAlive>
           </Transition>
         </router-view>
