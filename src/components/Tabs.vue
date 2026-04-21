@@ -15,13 +15,6 @@ const tabs = [
 
 <template>
   <div class="px-4 py-6">
-    <div class="flex items-center gap-2 mb-4">
-      <img src="https://os.vasak.net.ar/img/logo.svg" alt="Vasak OS" class="w-16 h-16" />
-      <div>
-        <h1 class="text-lg font-semibold !m-0 !tracking-normal">Vasak OS</h1>
-        <p class="text-xs text-tx-muted">Roadmap & Progress Tracker</p>
-      </div>
-    </div>
     <nav class="flex flex-col space-y-1" aria-label="Tabs">
       <button
         v-for="tab in tabs"
