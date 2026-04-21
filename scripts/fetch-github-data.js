@@ -53,6 +53,9 @@ const projectDetailsFragment = `
             number
             url
             state
+            createdAt
+            updatedAt
+            closedAt
             assignees(first: 5) {
               nodes { login avatarUrl }
             }
@@ -65,6 +68,11 @@ const projectDetailsFragment = `
             number
             url
             state
+            createdAt
+            updatedAt
+            closedAt
+            mergedAt
+            publishedAt
             assignees(first: 5) {
               nodes { login avatarUrl }
             }
@@ -171,6 +179,18 @@ async function main() {
           url: content.url,
           githubState: content.state,
           status: status,
+          createdAt: content.createdAt || null,
+          updatedAt: content.updatedAt || null,
+          closedAt: content.closedAt || null,
+          mergedAt: content.mergedAt || null,
+          publishedAt: content.publishedAt || null,
+          lastActivityAt:
+            content.updatedAt ||
+            content.mergedAt ||
+            content.closedAt ||
+            content.publishedAt ||
+            content.createdAt ||
+            null,
           assignees: (content.assignees?.nodes || []).map(a => ({
             login: a.login,
             avatarUrl: a.avatarUrl
